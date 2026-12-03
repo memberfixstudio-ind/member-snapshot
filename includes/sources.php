@@ -103,7 +103,43 @@ function member_snapshot_memberships( $user_id ) {
 	 * @param array[] $rows    Membership rows.
 	 * @param int     $user_id User ID.
 	 */
-	return apply_filters( 'member_snapshot_memberships', $rows, $user_id );
+	$rows = apply_filters( 'member_snapshot_memberships', $rows, $user_id );
+
+	return member_snapshot_clean_rows(
+		$rows,
+		array(
+			'title'    => '',
+			'status'   => 'active',
+			'expires'  => null,
+			'renews'   => false,
+			'days'     => 0,
+			'progress' => 100,
+			'url'      => '',
+		)
+	);
+}
+
+/**
+ * Make rows returned by a filter safe to render: drop anything that is not an array and
+ * fill in missing keys, so a callback that omits a field cannot cause PHP warnings.
+ *
+ * @param mixed $rows     Value returned by the filter.
+ * @param array $defaults Default value for each expected key.
+ * @return array[]
+ */
+function member_snapshot_clean_rows( $rows, $defaults ) {
+	if ( ! is_array( $rows ) ) {
+		return array();
+	}
+
+	$clean = array();
+	foreach ( $rows as $row ) {
+		if ( is_array( $row ) ) {
+			$clean[] = wp_parse_args( $row, $defaults );
+		}
+	}
+
+	return $clean;
 }
 
 /**
@@ -188,7 +224,18 @@ function member_snapshot_courses( $user_id ) {
 	 * @param array[] $rows    Course rows.
 	 * @param int     $user_id User ID.
 	 */
-	return apply_filters( 'member_snapshot_courses', $rows, $user_id );
+	$rows = apply_filters( 'member_snapshot_courses', $rows, $user_id );
+
+	return member_snapshot_clean_rows(
+		$rows,
+		array(
+			'title'     => '',
+			'url'       => '',
+			'percent'   => 0,
+			'completed' => 0,
+			'total'     => 0,
+		)
+	);
 }
 
 /**
